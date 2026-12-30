@@ -43,17 +43,5 @@
   ],
   "image_cache_dir": ".cache/images",
   "html_output": "output/Oclip_每日播报_小时级广告位.html",
-  "data_output": "output/brief_payload.json",
-  "github_workflow": {
-    "owner": "ethreal2002",
-    "repo": "Amz-Ads-Daily-Brief",
-    "file": "daily_brief.yml",
-    "ref": "main"
-  },
-  "cronjob": {
-    "title": "Oclip 广告位每日播报",
-    "timezone": "Asia/Shanghai",
-    "hour": 10,
-    "minute": 0
-  }
+  "data_output": "output/brief_payload.json"
 }
