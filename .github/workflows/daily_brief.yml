@@ -50,12 +50,13 @@ jobs:
           fi
           echo "[CHECK] XYDC_MCP_KEY 与企微机器人配置已就绪"
 
-      - name: 拉数、生成 HTML 看板并推送企微群
+      - name: 拉数、生成 HTML 看板并推送在线链接到企微群
         env:
           XYDC_MCP_KEY: ${{ secrets.XYDC_MCP_KEY }}
           WECHAT_BOT_KEY: ${{ secrets.WECHAT_BOT_KEY }}
           WECHAT_BOT_WEBHOOK: ${{ secrets.WECHAT_BOT_WEBHOOK }}
           LINGXING_MCP_KEY: ${{ secrets.LINGXING_MCP_KEY }}
+          ONLINE_HTML_URL: ${{ vars.ONLINE_HTML_URL }}
         run: python scripts/build_brief.py
 
       - name: 上传看板文件为 Actions Artifact

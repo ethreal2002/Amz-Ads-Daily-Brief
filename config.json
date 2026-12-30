@@ -32,7 +32,8 @@
     "key_env": "WECHAT_BOT_KEY",
     "url_env": "WECHAT_BOT_WEBHOOK",
     "send_api": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send",
-    "upload_api": "https://qyapi.weixin.qq.com/cgi-bin/webhook/upload_media"
+    "online_html_url": "https://oclip-ad-rank-monitor.app.workbuddy.host/?sharecode=BSGVB7ESV3",
+    "online_html_url_env": "ONLINE_HTML_URL"
   },
   "parents": [
     {"asin": "B0HP9W6G8B", "label": "Oclip 2 Ultra", "bg": "#fff3e0", "bar": "#f59e0b", "fg": "#b45309"},
