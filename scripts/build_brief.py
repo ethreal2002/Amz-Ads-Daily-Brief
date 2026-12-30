@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""每日播报主流程：西柚拉数 → 广告活动名匹配 → 图片内嵌 → 生成单文件 HTML 看板。
+"""每日播报主流程：西柚拉数 → 广告活动名匹配 → 图片落地为静态文件 → 生成轻量 HTML 看板。
 
 用法：
   python scripts/build_brief.py                 # 自动探测西柚最新可用日期
@@ -15,7 +15,6 @@
 from __future__ import annotations
 
 import argparse
-import base64
 import json
 import os
 import sys
@@ -114,41 +113,50 @@ def parse_slots(raw: dict[str, dict | None], cfg: dict, campaign_map: dict[str, 
 
 
 def embed_images(used: set[str], products: dict[str, dict], cfg: dict) -> dict[str, str]:
-    """商品图 base64 内嵌；本地磁盘缓存复用，下载失败回退外链。"""
+    """商品图落地为 output/images/<ASIN>.<ext>，HTML 仅存相对路径，避免单文件过大导致在线加载慢。"""
     cache_dir = os.path.join(ROOT, cfg["image_cache_dir"])
+    out_img_dir = os.path.join(ROOT, "output", "images")
     os.makedirs(cache_dir, exist_ok=True)
+    os.makedirs(out_img_dir, exist_ok=True)
 
     def fetch(asin: str) -> tuple[str, str]:
+        cached = None
         for ext in (".jpg", ".png", ".webp"):
             p = os.path.join(cache_dir, asin + ext)
             if os.path.exists(p) and os.path.getsize(p) > 100:
-                mime = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
-                raw = open(p, "rb").read()
-                return asin, f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
-        url = products.get(asin, {}).get("i")
-        if not url:
-            return asin, ""
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                raw = resp.read()
-            if len(raw) < 100:
+                cached = (ext, p)
+                break
+        if cached is None:
+            url = products.get(asin, {}).get("i")
+            if not url:
+                return asin, ""
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    raw = resp.read()
+                if len(raw) < 100:
+                    return asin, url
+                ext = ".png" if raw[:4] == b"\x89PNG" else ".jpg"
+                p = os.path.join(cache_dir, asin + ext)
+                with open(p, "wb") as fp:
+                    fp.write(raw)
+                cached = (ext, p)
+            except Exception as exc:
+                print(f"[IMG] {asin} 下载失败({type(exc).__name__})，回退外链", flush=True)
                 return asin, url
-            mime = "image/png" if raw[:4] == b"\x89PNG" else "image/jpeg"
-            ext = ".png" if mime == "image/png" else ".jpg"
-            with open(os.path.join(cache_dir, asin + ext), "wb") as fp:
-                fp.write(raw)
-            return asin, f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
-        except Exception as exc:
-            print(f"[IMG] {asin} 下载失败({type(exc).__name__})，回退外链", flush=True)
-            return asin, url
+        ext, p = cached
+        dst = os.path.join(out_img_dir, asin + ext)
+        if not os.path.exists(dst) or os.path.getsize(dst) != os.path.getsize(p):
+            with open(p, "rb") as src, open(dst, "wb") as tgt:
+                tgt.write(src.read())
+        return asin, "images/" + asin + ext
 
     imgs: dict[str, str] = {}
     with ThreadPoolExecutor(max_workers=6) as ex:
         for asin, val in ex.map(fetch, sorted(used)):
             imgs[asin] = val
-    embedded = sum(1 for v in imgs.values() if v.startswith("data:"))
-    print(f"[IMG] 内嵌 {embedded}/{len(used)} 张商品图", flush=True)
+    local = sum(1 for v in imgs.values() if v.startswith("images/"))
+    print(f"[IMG] 落地 {local}/{len(used)} 张商品图到 output/images/", flush=True)
     return imgs
 
 

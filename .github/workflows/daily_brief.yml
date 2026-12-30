@@ -66,6 +66,7 @@ jobs:
           name: oclip-daily-brief
           path: |
             output/*.html
+            output/images/
             output/brief_meta.json
             output/lingxing_campaigns.json
           if-no-files-found: ignore

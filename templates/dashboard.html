@@ -104,9 +104,11 @@ table.mx td.u3 .asin{color:#be185d}
 <script>
 const DATA = __PAYLOAD__;
 const KW = DATA.keywords, TODAY = DATA.date, PAGES = [1,2,3];
+const SHARECODE = new URLSearchParams(location.search).get('sharecode') || '';
 let curKw = KW[0], curPage = 1, curHour = null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function imgSrc(u){return (u && u.startsWith('images/') && SHARECODE) ? u + '?sharecode=' + encodeURIComponent(SHARECODE) : u;}
 function hasData(k){return !!DATA.slots[k];}
 function pageObj(k,p){const s=DATA.slots[k]; return s&&s.pages[String(p)]||null;}
 function spSlot(k,p,h,r){
@@ -126,7 +128,7 @@ function spCellHtml(h,r){
   const own=DATA.own[x.a], cls=own==null?'':`own u${own}`;
   const tip=arr.map(y=>[y.a,y.n].filter(Boolean).join(' | ')).join('\n');
   return `<td class="${cls}" title="${esc(tip)}"><div class="cell">
-    <div class="img">${img?`<img src="${img}" alt="">`:''}</div>
+    <div class="img">${img?`<img src="${imgSrc(img)}" alt="" loading="lazy">`:''}</div>
     <div class="asin">${esc(x.a||'')}</div>
     <div class="cn${x.n?'':' blank'}">${esc(x.n||'')}</div>
   </div></td>`;
@@ -156,7 +158,7 @@ function listCellHtml(h,typ){
     const rep=g.own||g.items[0], own=DATA.own[rep.a];
     const cls=own==null?'si':`si own o${own}`;
     const img=DATA.imgs[rep.a]||'';
-    return `<div class="${cls}"><div class="sit">${img?`<img src="${img}" alt="">`:''}<span class="sa">${esc(rep.a||'')}</span></div><span class="sn">${esc(g.n||'')}</span></div>`;
+    return `<div class="${cls}"><div class="sit">${img?`<img src="${imgSrc(img)}" alt="" loading="lazy">`:''}<span class="sa">${esc(rep.a||'')}</span></div><span class="sn">${esc(g.n||'')}</span></div>`;
   }).join('');
   return `<td class="lcell" title="${esc(tip)}"><div class="cell list">${rows}</div></td>`;
 }
