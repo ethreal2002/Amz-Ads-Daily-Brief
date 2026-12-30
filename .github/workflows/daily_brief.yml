@@ -1,0 +1,70 @@
+name: Oclip 广告位每日播报
+
+on:
+  # 手动触发：可随时重跑并推送当日最新数据
+  workflow_dispatch:
+  # 定时触发：UTC 02:00 = 北京时间 10:00（西柚放映机前一日数据通常已产出）
+  schedule:
+    - cron: '0 2 * * *'
+
+concurrency:
+  group: oclip-ads-daily-brief
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  daily-brief:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 缓存商品图片
+        uses: actions/cache@v4
+        with:
+          path: .cache/images
+          key: oclip-img-cache-${{ runner.os }}-${{ hashFiles('data/own_asins.json') }}
+          restore-keys: |
+            oclip-img-cache-${{ runner.os }}-
+
+      - name: 检查必需 Secrets
+        env:
+          XYDC_MCP_KEY: ${{ secrets.XYDC_MCP_KEY }}
+          WECHAT_BOT_KEY: ${{ secrets.WECHAT_BOT_KEY }}
+          WECHAT_BOT_WEBHOOK: ${{ secrets.WECHAT_BOT_WEBHOOK }}
+        run: |
+          if [ -z "${XYDC_MCP_KEY}" ]; then
+            echo "::error::Secret XYDC_MCP_KEY 为空。请到 Settings → Secrets and variables → Actions 填入西柚洞察 MCP Token（mcp_ 开头）。"
+            exit 1
+          fi
+          if [ -z "${WECHAT_BOT_KEY}" ] && [ -z "${WECHAT_BOT_WEBHOOK}" ]; then
+            echo "::error::Secret WECHAT_BOT_KEY 为空。请填入企微机器人 Webhook 中 key= 后面的字符串，或填完整 URL 到 WECHAT_BOT_WEBHOOK。"
+            exit 1
+          fi
+          echo "[CHECK] XYDC_MCP_KEY 与企微机器人配置已就绪"
+
+      - name: 拉数、生成 HTML 看板并推送企微群
+        env:
+          XYDC_MCP_KEY: ${{ secrets.XYDC_MCP_KEY }}
+          WECHAT_BOT_KEY: ${{ secrets.WECHAT_BOT_KEY }}
+          WECHAT_BOT_WEBHOOK: ${{ secrets.WECHAT_BOT_WEBHOOK }}
+          LINGXING_MCP_KEY: ${{ secrets.LINGXING_MCP_KEY }}
+        run: python scripts/build_brief.py
+
+      - name: 上传看板文件为 Actions Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oclip-daily-brief
+          path: |
+            output/*.html
+            output/brief_meta.json
+            output/lingxing_campaigns.json
+          if-no-files-found: ignore

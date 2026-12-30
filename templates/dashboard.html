@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日播报 · 亚马逊 US 首页 SP 分广告位</title>
+<style>
+:root{--navy:#1b3558;--navy2:#274a78;--bg:#f3f6fa;--line:#dde4ee;--txt:#1e2b3d;--muted:#6b7c93;--green:#0b7a46;--blue:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.top{background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.2px}
+.top .sub{font-size:12.5px;color:#c5d6ec;margin-top:3px}
+.pager{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.pager .pl{font-size:14px;font-weight:600;color:#e2ecfa}
+.pager button{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:7px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:.12s}
+.pager button:hover{background:rgba(255,255,255,.3)}
+.wrap{max-width:100%;padding:12px 14px 28px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.bar .lbl{font-size:12.5px;font-weight:700;color:var(--navy);margin-right:2px}
+.kw{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 15px;cursor:pointer;font-size:14px;color:var(--txt);transition:.12s;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.kw:hover{border-color:#2563eb;background:#e8f0fe}
+.kw.active{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
+.hr{margin-bottom:10px}
+.hb{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 11px;cursor:pointer;font-size:12px;color:var(--txt);transition:.12s;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.hb:hover{border-color:#2563eb;background:#e8f0fe}
+.hb.active{background:#1b3558;border-color:#1b3558;color:#fff;font-weight:600}
+.hb.empty{color:#9aa9bc;background:#f7f9fc}
+.mxscroll{overflow:auto;max-height:calc(100vh - 208px);background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 3px rgba(20,40,80,.04)}
+table.mx{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%}
+table.mx th,table.mx td{border-right:1px solid #eef2f7;border-bottom:1px solid #eef2f7;padding:0}
+table.mx thead th{position:sticky;top:0;z-index:3;background:#f8fafc;color:var(--muted);font-size:11.5px;font-weight:600;height:30px;text-align:center;white-space:nowrap}
+table.mx thead th.rk{position:sticky;left:0;z-index:4;width:46px;background:#e8eef6;color:var(--navy)}
+table.mx tbody th.rk{position:sticky;left:0;z-index:2;width:46px;background:#e8eef6;color:var(--navy);font-size:12px;font-weight:700;text-align:center;border-right:2px solid #cfd9e6}
+table.mx tbody th.rk.b{background:#dbe6f4;color:#1b3558;font-size:11.5px}
+table.mx tbody th.rk.c{background:#c7d8ee;color:#1b3558;font-size:11.5px}
+table.mx th.gap{width:14px;background:#f3f6fa;border-right:none;border-left:none}
+table.mx td.gap{width:14px;background:#f3f6fa;border-right:none;border-left:none}
+table.mx tr.divider td{height:9px;background:var(--navy);border-top:2px solid #0f2238;border-bottom:2px solid #0f2238;border-right:none}
+table.mx td{padding:3px 2px;vertical-align:top;background:#fff;width:92px;height:72px}
+table.mx td.lcell{height:auto;min-height:168px;padding:4px 3px}
+.cell{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;overflow:hidden}
+.cell .img{height:30px;width:100%;display:flex;align-items:center;justify-content:center}
+.cell .img img{max-height:28px;max-width:62px;object-fit:contain}
+.cell .asin{font:600 9px/1.15 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--blue);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cell .cn{font-size:8px;font-weight:600;color:var(--green);line-height:1.2;width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.cell .cn.blank{color:transparent}
+table.mx td.own{box-shadow:inset 3px 0 0 var(--oc)}
+table.mx td.u0{background:#fff3e0;--oc:#f59e0b}
+table.mx td.u1{background:#e8f1ff;--oc:#3b82f6}
+table.mx td.u2{background:#f3e8ff;--oc:#a855f7}
+table.mx td.u3{background:#fce7f3;--oc:#ec4899}
+table.mx td.u0 .asin{color:#b45309}
+table.mx td.u1 .asin{color:#1d4ed8}
+table.mx td.u2 .asin{color:#7e22ce}
+table.mx td.u3 .asin{color:#be185d}
+.cell.list{height:auto;overflow:visible;align-items:stretch;text-align:left;gap:2px}
+.si{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:48px;padding:2px 1px;border-radius:3px;overflow:hidden}
+.si .sit{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;height:22px;background:transparent;overflow:hidden}
+.si img{height:22px;width:22px;object-fit:contain;flex:none}
+.si .sa{font:700 9.5px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--blue);flex:none}
+.si .sn{font-size:8px;font-weight:600;color:var(--green);width:100%;line-height:1.15;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.si.own{box-shadow:inset 2px 0 0 var(--oc)}
+.si.o0{background:#fff3e0;--oc:#f59e0b}
+.si.o1{background:#e8f1ff;--oc:#3b82f6}
+.si.o2{background:#f3e8ff;--oc:#a855f7}
+.si.o3{background:#fce7f3;--oc:#ec4899}
+.si.o0 .sa{color:#b45309}
+.si.o1 .sa{color:#1d4ed8}
+.si.o2 .sa{color:#7e22ce}
+.si.o3 .sa{color:#be185d}
+.legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:-3px 0 9px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px;margin-right:5px;vertical-align:-2px}
+.foot{font-size:11.5px;color:var(--muted);margin-top:8px;display:flex;gap:16px;flex-wrap:wrap}
+.foot b{color:var(--txt)}
+.nodata{padding:40px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1 id="title">每日播报 · 亚马逊 US 首页广告位</h1>
+    <div class="sub">只看今日（__DATE__）· 按小时查看 · 首页前 12 名 + SB + SBV · 广告活动名按两份文件匹配，找不到置空</div>
+  </div>
+  <div class="pager">
+    <button id="prevPage" type="button">◀ 上一页</button>
+    <span class="pl" id="pageLabel">第 1 / 3 页</span>
+    <button id="nextPage" type="button">下一页 ▶</button>
+  </div>
+</div>
+<div class="wrap">
+  <div class="bar" id="kwList"></div>
+  <div class="bar hr" id="hourList"></div>
+  <div class="legend">__LEGEND__</div>
+  <div class="mxscroll" id="mxWrap"></div>
+  <div class="foot">
+    <span><b>日期</b>：只看今日 __DATE__（西柚最新可用日）</span>
+    <span><b>时间</b>：默认全部小时，点击小时按钮可聚焦单小时</span>
+    <span><b>行</b>：SP 首页广告位 P1–P12 ┃ SB ┃ SBV（粗深蓝线分隔）</span>
+    <span><b>单元格</b>：商品图 / ASIN / 广告活动名（绿色，未匹配则留空）；SB/SBV 按广告活动合并，每组仅显示 1 个代表 ASIN（本品优先），悬停查看该活动全部 ASIN</span>
+    <span><b>底色高亮</b>：仅 Oclip 系列本品，按父 ASIN 分色</span>
+  </div>
+</div>
+<script>
+const DATA = __PAYLOAD__;
+const KW = DATA.keywords, TODAY = DATA.date, PAGES = [1,2,3];
+let curKw = KW[0], curPage = 1, curHour = null;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function hasData(k){return !!DATA.slots[k];}
+function pageObj(k,p){const s=DATA.slots[k]; return s&&s.pages[String(p)]||null;}
+function spSlot(k,p,h,r){
+  const pg=pageObj(k,p); if(!pg) return [];
+  const t=pg.sp[String(h)]; return t?(t[String(r)]||[]):[];
+}
+function listSlot(k,p,typ,h){
+  const pg=pageObj(k,p); if(!pg) return [];
+  return pg[typ][String(h)]||[];
+}
+function hourHasData(h){
+  const pg=pageObj(curKw,curPage); if(!pg) return false;
+  return Object.values(pg.sp[String(h)]).some(a=>a.length)||pg.sb[String(h)].length>0||pg.sbv[String(h)].length>0;
+}
+function spCellHtml(h,r){
+  const arr=spSlot(curKw,curPage,h,r), x=arr[0]||{}, img=DATA.imgs[x.a]||'';
+  const own=DATA.own[x.a], cls=own==null?'':`own u${own}`;
+  const tip=arr.map(y=>[y.a,y.n].filter(Boolean).join(' | ')).join('\n');
+  return `<td class="${cls}" title="${esc(tip)}"><div class="cell">
+    <div class="img">${img?`<img src="${img}" alt="">`:''}</div>
+    <div class="asin">${esc(x.a||'')}</div>
+    <div class="cn${x.n?'':' blank'}">${esc(x.n||'')}</div>
+  </div></td>`;
+}
+function groupCampaigns(arr){
+  const map=new Map();
+  for(const x of arr){
+    const key=x.c||x.n||'';
+    if(!map.has(key)) map.set(key,{n:x.n||'',items:[]});
+    const g=map.get(key);
+    if(!g.n&&x.n) g.n=x.n;
+    g.items.push(x);
+  }
+  const gs=[...map.values()];
+  for(const g of gs){
+    g.items.sort((a,b)=>(DATA.own[a.a]===undefined?1:0)-(DATA.own[b.a]===undefined?1:0));
+    g.own=g.items.find(x=>DATA.own[x.a]!==undefined);
+  }
+  gs.sort((a,b)=>(a.own?0:1)-(b.own?0:1));
+  return gs;
+}
+function listCellHtml(h,typ){
+  const arr=listSlot(curKw,curPage,typ,h);
+  const groups=groupCampaigns(arr);
+  const tip=groups.map(g=>`${g.n||'（未匹配广告活动）'}：${g.items.map(x=>x.a+(DATA.own[x.a]!==undefined?' ★本品':'')).join('、')}`).join('\n');
+  const rows=groups.map(g=>{
+    const rep=g.own||g.items[0], own=DATA.own[rep.a];
+    const cls=own==null?'si':`si own o${own}`;
+    const img=DATA.imgs[rep.a]||'';
+    return `<div class="${cls}"><div class="sit">${img?`<img src="${img}" alt="">`:''}<span class="sa">${esc(rep.a||'')}</span></div><span class="sn">${esc(g.n||'')}</span></div>`;
+  }).join('');
+  return `<td class="lcell" title="${esc(tip)}"><div class="cell list">${rows}</div></td>`;
+}
+function renderKw(){
+  document.getElementById('kwList').innerHTML='<span class="lbl">关键词</span>'+KW.map(k=>
+    `<button class="kw ${k===curKw?'active':''}" data-kw="${esc(k)}">${esc(k)}</button>`).join('');
+  document.querySelectorAll('.kw').forEach(b=>b.addEventListener('click',()=>{curKw=b.dataset.kw;renderAll();}));
+}
+function renderHours(){
+  let s='<span class="lbl">时间</span><button class="hb'+(curHour===null?' active':'')+'" data-h="all">全部</button>';
+  for(let h=0;h<24;h++){
+    const emp=!hourHasData(h);
+    s+=`<button class="hb${curHour===h?' active':''}${emp?' empty':''}" data-h="${h}">${String(h).padStart(2,'0')}:00</button>`;
+  }
+  document.getElementById('hourList').innerHTML=s;
+  document.querySelectorAll('.hb').forEach(b=>b.addEventListener('click',()=>{
+    curHour=b.dataset.h==='all'?null:Number(b.dataset.h);
+    renderHours();renderMatrix();
+  }));
+}
+function renderMatrix(){
+  document.getElementById('title').textContent='每日播报 · '+TODAY+' · '+curKw;
+  document.getElementById('pageLabel').textContent='第 '+curPage+' / '+PAGES.length+' 页';
+  const wrap=document.getElementById('mxWrap');
+  if(!hasData(curKw)||!pageObj(curKw,curPage)){
+    wrap.innerHTML='<div class="nodata"><b>该关键词无小时级广告位数据</b>西柚广告放映机在 US 站点 '+TODAY+' 对该词返回不可用，未补造数据。请切换其他关键词。</div>';
+    return;
+  }
+  const hs=curHour===null?Array.from({length:24},(_,i)=>i):[curHour];
+  const cw=curHour===null?92:200;
+  let h='<table class="mx"><colgroup><col style="width:46px">';
+  for(const t of hs){h+=`<col style="width:${cw}px">`; if(curHour===null&&t===11)h+='<col style="width:14px">';}
+  h+='</colgroup><thead><tr><th class="rk">位次</th>';
+  for(const t of hs){h+=`<th>${String(t).padStart(2,'0')}:00</th>`; if(curHour===null&&t===11)h+='<th class="gap"></th>';}
+  h+='</tr></thead><tbody>';
+  for(let r=1;r<=12;r++){
+    h+=`<tr><th class="rk">P${r}</th>`;
+    for(const t of hs){h+=spCellHtml(t,r); if(curHour===null&&t===11)h+='<td class="gap"></td>';}
+    h+='</tr>';
+  }
+  h+=`<tr class="divider"><td colspan="${hs.length+1+(curHour===null?1:0)}"></td></tr>`;
+  h+=`<tr><th class="rk b">SB</th>`;
+  for(const t of hs){h+=listCellHtml(t,'sb'); if(curHour===null&&t===11)h+='<td class="gap"></td>';}
+  h+='</tr>';
+  h+=`<tr class="divider"><td colspan="${hs.length+1+(curHour===null?1:0)}"></td></tr>`;
+  h+=`<tr><th class="rk c">SBV</th>`;
+  for(const t of hs){h+=listCellHtml(t,'sbv'); if(curHour===null&&t===11)h+='<td class="gap"></td>';}
+  h+='</tr>';
+  h+='</tbody></table>';
+  wrap.innerHTML=h;
+}
+function renderAll(){renderKw();renderHours();renderMatrix();}
+function turnPage(delta){
+  curPage=PAGES[(PAGES.indexOf(curPage)+delta+PAGES.length)%PAGES.length];
+  document.getElementById('mxWrap').scrollTop=0;
+  renderHours();renderMatrix();
+}
+document.getElementById('prevPage').addEventListener('click',()=>turnPage(-1));
+document.getElementById('nextPage').addEventListener('click',()=>turnPage(1));
+renderAll();
+</script>
+</body>
+</html>

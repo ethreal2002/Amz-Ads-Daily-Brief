@@ -1,0 +1,46 @@
+{
+  "country": "US",
+  "keywords": [
+    "edc flashlight",
+    "flashlight",
+    "rechargeable flashlights",
+    "flashlight rechargeable",
+    "clip light",
+    "clip on light",
+    "uv flashlight",
+    "uv light"
+  ],
+  "pages": [1, 2, 3],
+  "ad_types": ["sp", "sb", "sbv"],
+  "sp_ranks": 12,
+  "hours": 24,
+  "xydc": {
+    "endpoint": "https://mcp.xydc.com/mcp",
+    "key_env": "XYDC_MCP_KEY",
+    "tool": "get_keyword_advertising_replay",
+    "user_task": "每日播报：只看今天，按小时监控 8 个非品牌词在亚马逊 US 首页 SP 前 12 名与 SB、SBV 的广告位，并推送 HTML 看板到企微群"
+  },
+  "lingxing": {
+    "enabled": true,
+    "endpoint": "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+    "key_env": "LINGXING_MCP_KEY",
+    "profile_ids": ["3271663024116171", "414213611353832"],
+    "campaign_tool": "ad_campaign_report",
+    "lookup_days": 7
+  },
+  "wecom": {
+    "key_env": "WECHAT_BOT_KEY",
+    "url_env": "WECHAT_BOT_WEBHOOK",
+    "send_api": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send",
+    "upload_api": "https://qyapi.weixin.qq.com/cgi-bin/webhook/upload_media"
+  },
+  "parents": [
+    {"asin": "B0HP9W6G8B", "label": "Oclip 2 Ultra", "bg": "#fff3e0", "bar": "#f59e0b", "fg": "#b45309"},
+    {"asin": "B0HKFD1J37", "label": "Oclip 2 Pro", "bg": "#e8f1ff", "bar": "#3b82f6", "fg": "#1d4ed8"},
+    {"asin": "B0FQNY9GF8", "label": "Oclip Pro", "bg": "#f3e8ff", "bar": "#a855f7", "fg": "#7e22ce"},
+    {"asin": "B0GJ66MWRP", "label": "Oclip Pro S", "bg": "#fce7f3", "bar": "#ec4899", "fg": "#be185d"}
+  ],
+  "image_cache_dir": ".cache/images",
+  "html_output": "output/Oclip_每日播报_小时级广告位.html",
+  "data_output": "output/brief_payload.json"
+}
