@@ -1,11 +1,12 @@
 name: Oclip 广告位每日播报
 
 on:
-  # 手动触发：可随时重跑并推送当日最新数据
+  # 手动触发 / 由 cron-job.org 通过 GitHub workflow_dispatch API 定时触发
+  # 配置方式：python scripts/configure_cronjob.py（每日北京时间 10:00）
   workflow_dispatch:
-  # 定时触发：UTC 02:00 = 北京时间 10:00（西柚放映机前一日数据通常已产出）
-  schedule:
-    - cron: '0 2 * * *'
+  # 原生 schedule 已停用，避免与 cron-job.org 同一时间重复运行；保留作备用参考
+  # schedule:
+  #   - cron: '0 2 * * *'
 
 concurrency:
   group: oclip-ads-daily-brief
