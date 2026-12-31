@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   daily-brief:
@@ -50,14 +50,36 @@ jobs:
           fi
           echo "[CHECK] XYDC_MCP_KEY 与企微机器人配置已就绪"
 
-      - name: 拉数、生成 HTML 看板并推送在线链接到企微群
+      - name: 拉数、生成 HTML 看板
         env:
           XYDC_MCP_KEY: ${{ secrets.XYDC_MCP_KEY }}
+          LINGXING_MCP_KEY: ${{ secrets.LINGXING_MCP_KEY }}
+        run: python scripts/build_brief.py --no-notify
+
+      - name: 准备 GitHub Pages 发布目录
+        run: |
+          mkdir -p site
+          cp "output/Oclip_每日播报_小时级广告位.html" site/index.html
+          if [ -d output/images ]; then cp -r output/images site/images; fi
+          echo "[PAGES] 待发布文件数: $(find site -type f | wc -l)"
+
+      - name: 发布到 GitHub Pages（固定网址，每次运行覆盖更新）
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          keep_files: false
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          commit_message: "chore: 更新 Oclip 每日播报页面"
+
+      - name: 推送在线链接到企微群
+        env:
           WECHAT_BOT_KEY: ${{ secrets.WECHAT_BOT_KEY }}
           WECHAT_BOT_WEBHOOK: ${{ secrets.WECHAT_BOT_WEBHOOK }}
-          LINGXING_MCP_KEY: ${{ secrets.LINGXING_MCP_KEY }}
           ONLINE_HTML_URL: ${{ vars.ONLINE_HTML_URL }}
-        run: python scripts/build_brief.py
+        run: python scripts/notify_wecom.py
 
       - name: 上传看板文件为 Actions Artifact
         if: always()
