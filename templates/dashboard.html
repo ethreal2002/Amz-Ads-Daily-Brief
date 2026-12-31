@@ -69,6 +69,8 @@ table.mx td.u3 .asin{color:#be185d}
 .si.o1 .sa{color:#1d4ed8}
 .si.o2 .sa{color:#7e22ce}
 .si.o3 .sa{color:#be185d}
+.pg{font-size:9.5px;font-weight:700;color:var(--navy);background:#eaf0f8;border-radius:3px;padding:2px 4px;text-align:center;margin:2px 0;letter-spacing:.3px}
+.pg.none{color:#94a3b8;background:#f1f5f9;font-weight:500}
 .legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:-3px 0 9px;font-size:12.5px;color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:2px;margin-right:5px;vertical-align:-2px}
 .foot{font-size:11.5px;color:var(--muted);margin-top:8px;display:flex;gap:16px;flex-wrap:wrap}
@@ -84,7 +86,7 @@ table.mx td.u3 .asin{color:#be185d}
   </div>
   <div class="pager">
     <button id="prevPage" type="button">◀ 上一页</button>
-    <span class="pl" id="pageLabel">第 1 / 3 页</span>
+    <span class="pl" id="pageLabel">SP 第 1 / 3 页 · SB/SBV 全 3 页</span>
     <button id="nextPage" type="button">下一页 ▶</button>
   </div>
 </div>
@@ -96,8 +98,8 @@ table.mx td.u3 .asin{color:#be185d}
   <div class="foot">
     <span><b>日期</b>：只看今日 __DATE__（西柚最新可用日）</span>
     <span><b>时间</b>：默认全部小时，点击小时按钮可聚焦单小时</span>
-    <span><b>行</b>：SP 首页广告位 P1–P12 ┃ SB ┃ SBV（粗深蓝线分隔）</span>
-    <span><b>单元格</b>：商品图 / ASIN / 广告活动名（绿色，未匹配则留空）；SB/SBV 按广告活动合并，每组仅显示 1 个代表 ASIN（本品优先），悬停查看该活动全部 ASIN</span>
+    <span><b>行</b>：SP 首页广告位 P1–P12 ┃ SB ┃ SBV（粗深蓝线分隔）；翻页只切换 SP，SB/SBV 同屏展示第 1、2、3 页</span>
+    <span><b>单元格</b>：商品图 / ASIN / 广告活动名（绿色，未匹配则留空）；SB/SBV 按页码分组并按广告活动合并，每组仅显示 1 个代表 ASIN（本品优先），悬停查看该活动全部 ASIN</span>
     <span><b>底色高亮</b>：仅 Oclip 系列本品，按父 ASIN 分色</span>
   </div>
 </div>
@@ -121,7 +123,11 @@ function listSlot(k,p,typ,h){
 }
 function hourHasData(h){
   const pg=pageObj(curKw,curPage); if(!pg) return false;
-  return Object.values(pg.sp[String(h)]).some(a=>a.length)||pg.sb[String(h)].length>0||pg.sbv[String(h)].length>0;
+  if(Object.values(pg.sp[String(h)]).some(a=>a.length)) return true;
+  return PAGES.some(p=>{
+    const x=pageObj(curKw,p);
+    return x&&(x.sb[String(h)].length>0||x.sbv[String(h)].length>0);
+  });
 }
 function spCellHtml(h,r){
   const arr=spSlot(curKw,curPage,h,r), x=arr[0]||{}, img=DATA.imgs[x.a]||'';
@@ -151,16 +157,20 @@ function groupCampaigns(arr){
   return gs;
 }
 function listCellHtml(h,typ){
-  const arr=listSlot(curKw,curPage,typ,h);
-  const groups=groupCampaigns(arr);
-  const tip=groups.map(g=>`${g.n||'（未匹配广告活动）'}：${g.items.map(x=>x.a+(DATA.own[x.a]!==undefined?' ★本品':'')).join('、')}`).join('\n');
-  const rows=groups.map(g=>{
-    const rep=g.own||g.items[0], own=DATA.own[rep.a];
-    const cls=own==null?'si':`si own o${own}`;
-    const img=DATA.imgs[rep.a]||'';
-    return `<div class="${cls}"><div class="sit">${img?`<img src="${imgSrc(img)}" alt="" loading="lazy">`:''}<span class="sa">${esc(rep.a||'')}</span></div><span class="sn">${esc(g.n||'')}</span></div>`;
-  }).join('');
-  return `<td class="lcell" title="${esc(tip)}"><div class="cell list">${rows}</div></td>`;
+  const tips=[], blocks=[];
+  for(const p of PAGES){
+    const groups=groupCampaigns(listSlot(curKw,p,typ,h));
+    tips.push(`第${p}页`+(groups.length?'\n'+groups.map(g=>`${g.n||'（未匹配广告活动）'}：${g.items.map(x=>x.a+(DATA.own[x.a]!==undefined?' ★本品':'')).join('、')}`).join('\n'):'\n无'));
+    blocks.push(`<div class="pg${groups.length?'':' none'}">第${p}页${groups.length?'':' · 无'}</div>`);
+    for(const g of groups){
+      const rep=g.own||g.items[0], own=DATA.own[rep.a];
+      const cls=own==null?'si':`si own o${own}`;
+      const img=DATA.imgs[rep.a]||'';
+      const itemTip=g.items.map(x=>x.a+(DATA.own[x.a]!==undefined?' ★本品':'')).join('、');
+      blocks.push(`<div class="${cls}" title="${esc((g.n||'（未匹配广告活动）')+'：'+itemTip)}"><div class="sit">${img?`<img src="${imgSrc(img)}" alt="" loading="lazy">`:''}<span class="sa">${esc(rep.a||'')}</span></div><span class="sn">${esc(g.n||'')}</span></div>`);
+    }
+  }
+  return `<td class="lcell" title="${esc(tips.join('\n\n'))}"><div class="cell list">${blocks.join('')}</div></td>`;
 }
 function renderKw(){
   document.getElementById('kwList').innerHTML='<span class="lbl">关键词</span>'+KW.map(k=>
@@ -181,7 +191,7 @@ function renderHours(){
 }
 function renderMatrix(){
   document.getElementById('title').textContent='每日播报 · '+TODAY+' · '+curKw;
-  document.getElementById('pageLabel').textContent='第 '+curPage+' / '+PAGES.length+' 页';
+  document.getElementById('pageLabel').textContent='SP 第 '+curPage+' / '+PAGES.length+' 页 · SB/SBV 全 3 页';
   const wrap=document.getElementById('mxWrap');
   if(!hasData(curKw)||!pageObj(curKw,curPage)){
     wrap.innerHTML='<div class="nodata"><b>该关键词无小时级广告位数据</b>西柚广告放映机在 US 站点 '+TODAY+' 对该词返回不可用，未补造数据。请切换其他关键词。</div>';
